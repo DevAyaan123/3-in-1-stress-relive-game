@@ -15,7 +15,8 @@ Welcome to the **Multi-Mini-Games Suite**! This repository is a collection of th
 * Replayability options so you can play again without restarting the script
 * Live score tracking for competitive sessions
  ## Image for refrence
-<img width="852" height="591" alt="image" src="https://github.com/user-attachments/assets/a8c07b9a-e579-49ca-bbab-6d013eda1f37" />
+<img width="1919" height="961" alt="image" src="https://github.com/user-attachments/assets/4eff605d-5d72-45fd-9a37-d32395c5d1f8" />
+
 
 
  ## link to review the site
