@@ -1,23 +1,26 @@
+
 <!DOCTYPE html>
 <html>
 <head>
-    <title>My First Web Page</title>
+    <title>My Arcade Game</title>
 </head>
+
 <body style="background-color: white; color: black; font-family: monospace;">
 
     <h3>My Arcade Game</h3>
-    
+
     <div id="output" style="background-color: #eee; border: 1px solid black; width: 600px; height: 350px; padding: 10px; overflow-y: scroll; white-space: pre-wrap;"></div>
-    
+
     <br>
 
-  
     <input type="text" id="userInput" placeholder="type here..." style="width: 500px; padding: 5px;" autofocus>
     <button onclick="handleEnter()" style="padding: 5px 15px;">Enter</button>
 
     <script>
+
         const outputBox = document.getElementById('output');
         const inputField = document.getElementById('userInput');
+
         let waitingForInput = null;
 
         function printLog(text = '') {
@@ -27,18 +30,33 @@
 
         function askInput(promptText) {
             printLog(promptText);
+
+            inputField.disabled = false;
+
             return new Promise(resolve => {
                 waitingForInput = resolve;
+                inputField.focus();
             });
         }
 
         function handleEnter() {
+
             if (waitingForInput) {
-                let val = inputField.value;
+
+                let val = inputField.value.trim();
+
+                if (val === '') return;
+
                 inputField.value = '';
+
                 printLog('> ' + val);
+
                 let resolveFn = waitingForInput;
+
                 waitingForInput = null;
+
+                inputField.disabled = true;
+
                 resolveFn(val);
             }
         }
@@ -47,134 +65,404 @@
             if (e.key === 'Enter') handleEnter();
         });
 
-      
         async function number_guessing_game() {
+
             let secretNum = Math.floor(Math.random() * 100) + 1;
             let tries = 0;
-            
-            printLog("Welcome to my number guessing game and rock paper scissor, first we will play number guessing game");
-            printLog("I have selected a random number between 1 and 100");
 
-            async function makeGuess() {
+            printLog("========================================");
+            printLog("WELCOME TO NUMBER GUESSING GAME!");
+            printLog("========================================");
+
+            printLog("I have selected a random number between 1 and 100.");
+
+            while (true) {
+
                 let guessStr = await askInput("Enter your number guess: ");
-                let guess = parseInt(guessStr);
-                tries++;
-                
-                if (isNaN(guess)) {
-                    printLog("bruh, type an actual number lol");
-                    return makeGuess(); 
+
+                let guess = Number(guessStr);
+
+                if (!/^\d+$/.test(guessStr) || guess < 1 || guess > 100) {
+                    printLog("Please enter a valid number between 1 and 100!");
+                    continue;
                 }
-                
+
+                tries++;
+
                 if (guess < secretNum) {
-                    printLog("you are tooooooooooooo low");
-                    return makeGuess();
-                } else if (guess > secretNum) {
-                    printLog("tooooooooo high! Try again :)");
-                    return makeGuess();
-                } else {
-                    printLog(`Congratulations! You have guessed the number ${secretNum} correctly!`);
+                    printLog("You are tooooooooooooo LOW!");
+                }
+
+                else if (guess > secretNum) {
+                    printLog("Tooooooooo HIGH! Try again :)");
+                }
+
+                else {
+                    printLog("CONGRATULATIONS!");
+                    printLog(`You guessed ${secretNum} correctly!`);
                     printLog(`It took you ${tries} attempts.`);
+                    break;
                 }
             }
-
-            await makeGuess();
         }
 
-      
         function getBotChoice() {
+
             let babayaga = Math.floor(Math.random() * 3) + 1;
+
             if (babayaga === 1) return "Rock";
             if (babayaga === 2) return "Paper";
-            if (babayaga === 3) return "scissors";
+            if (babayaga === 3) return "Scissors";
         }
 
         async function play_game() {
+
+            let playerWins = 0;
+            let computerWins = 0;
+            let ties = 0;
+
+            const totalRounds = 5;
+
+            printLog("");
+            printLog("========================================");
             printLog("WELCOME TO ROCK, PAPER, SCISSORS!");
-            printLog("Rules: ROCK beats SCISSORS, SCISSORS beats PAPER, PAPER beats ROCK.");
-            printLog("Choose:");
-            printLog("1: Rock");
-            printLog("2: Paper");
-            printLog("3: scissors");
-            
-            let choiceStr = await askInput("Enter your choice (1-3) : ");
-            let choiceNum = parseInt(choiceStr);
-            let myChoiceName = "";
-            
-            if (choiceNum === 1) myChoiceName = "Rock";
-            else if (choiceNum === 2) myChoiceName = "Paper";
-            else if (choiceNum === 3) myChoiceName = "scissors";
-            else {
-                printLog("Invalid Choice! Please choose 1, 2, or 3.");
-                return;
+            printLog("========================================");
+
+            printLog("Rules:");
+            printLog("ROCK beats SCISSORS");
+            printLog("SCISSORS beats PAPER");
+            printLog("PAPER beats ROCK");
+
+            printLog("You have 5 rounds to defeat the computer!");
+
+            for (let round = 1; round <= totalRounds; round++) {
+
+                printLog("");
+                printLog("========== ROUND " + round + " OF " + totalRounds + " ==========");
+
+                printLog("1: Rock");
+                printLog("2: Paper");
+                printLog("3: Scissors");
+
+                let choiceNum;
+
+                while (true) {
+
+                    let choiceStr = await askInput("Enter your choice (1-3): ");
+
+                    if (["1", "2", "3"].includes(choiceStr)) {
+                        choiceNum = Number(choiceStr);
+                        break;
+                    }
+
+                    printLog("Invalid choice! Please choose 1, 2, or 3.");
+                }
+
+                let myChoiceName =
+                    choiceNum === 1 ? "Rock" :
+                    choiceNum === 2 ? "Paper" :
+                    "Scissors";
+
+                let pcChoice = getBotChoice();
+
+                printLog("You chose: " + myChoiceName);
+                printLog("Computer chose: " + pcChoice);
+
+                if (myChoiceName === pcChoice) {
+                    printLog("IT IS A TIE!");
+                    ties++;
+                }
+
+                else if (
+                    (myChoiceName === "Rock" && pcChoice === "Scissors") ||
+                    (myChoiceName === "Paper" && pcChoice === "Rock") ||
+                    (myChoiceName === "Scissors" && pcChoice === "Paper")
+                ) {
+                    printLog("YOU WIN THIS ROUND!");
+                    playerWins++;
+                }
+
+                else {
+                    printLog("COMPUTER WINS THIS ROUND!");
+                    computerWins++;
+                }
+
+                printLog("");
+                printLog("---------- SCOREBOARD ----------");
+                printLog("Your wins: " + playerWins);
+                printLog("Computer wins: " + computerWins);
+                printLog("Ties: " + ties);
+                printLog("--------------------------------");
             }
-            
-            let pcChoice = getBotChoice();
-            printLog(`Computer chose: ${pcChoice}`);
-            
-            if (myChoiceName === pcChoice) {
-                printLog("It is a tie hahaha");
-            } else if (
-                (myChoiceName === "Rock" && pcChoice === "scissors") ||
-                (myChoiceName === "Paper" && pcChoice === "Rock") ||
-                (myChoiceName === "scissors" && pcChoice === "Paper")
-            ) {
-                printLog("YOU WIN");
-            } else {
-                printLog("You Lose! hahaha");
+
+            printLog("");
+            printLog("========================================");
+            printLog("           FINAL MATCH RESULT");
+            printLog("========================================");
+
+            printLog("Your wins: " + playerWins);
+            printLog("Computer wins: " + computerWins);
+            printLog("Ties: " + ties);
+
+            if (playerWins > computerWins) {
+                printLog("CONGRATULATIONS! YOU WON THE MATCH!");
+            }
+
+            else if (playerWins < computerWins) {
+                printLog("COMPUTER WON THE MATCH! BETTER LUCK NEXT TIME!");
+            }
+
+            else {
+                printLog("THE MATCH IS A DRAW!");
             }
         }
 
-       
         async function ask_question(q, o1, o2, o3, o4, correctIdx) {
+
+            printLog("");
             printLog(q);
+
             printLog(`1. ${o1}`);
             printLog(`2. ${o2}`);
             printLog(`3. ${o3}`);
             printLog(`4. ${o4}`);
-            
-            let ans = await askInput("choose the correct option (1-4): ");
+
+            let ans;
+
+            while (true) {
+
+                ans = await askInput("Choose the correct option (1-4): ");
+
+                if (["1", "2", "3", "4"].includes(ans)) {
+                    break;
+                }
+
+                printLog("Invalid answer! Please enter 1, 2, 3, or 4.");
+            }
+
             let allOpts = [o1, o2, o3, o4];
-            
-            if (ans.trim() !== "" && !isNaN(ans) && parseInt(ans) - 1 === correctIdx) {
-                printLog("correct! yahooooo!!\n");
+
+            if (Number(ans) - 1 === correctIdx) {
+                printLog("CORRECT! YAHOOOO!!");
                 return true;
-            } else {
+            }
+
+            else {
                 let rightOpt = allOpts[correctIdx];
-                printLog(`Wrong! The correct answer was: ${rightOpt}\n`);
+                printLog("WRONG!");
+                printLog("The correct answer was: " + rightOpt);
                 return false;
             }
         }
 
         async function quiz_game() {
-            printLog("welcome to the quiz game!");
+
+            printLog("");
+            printLog("========================================");
+            printLog("       WELCOME TO HACK CLUB QUIZ!");
+            printLog("========================================");
+
+            printLog("Test your Hack Club and programming knowledge!");
+
             let totalScore = 0;
-            
-            if (await ask_question("Who is the founder of Hack Club?", "Zach Latta", "Elon Musk", "Jeff Bezos", "Satya Nadella", 0)) {
-                totalScore++;
+
+            const questions = [
+
+                [
+                    "Who is the founder of Hack Club?",
+                    "Zach Latta",
+                    "Elon Musk",
+                    "Jeff Bezos",
+                    "Satya Nadella",
+                    0
+                ],
+
+                [
+                    "When was Hack Club founded?",
+                    "2014",
+                    "2020",
+                    "2007",
+                    "1990",
+                    0
+                ],
+
+                [
+                    "What is Hack Club?",
+                    "A gaming company",
+                    "A global network supporting young makers and programmers",
+                    "A computer brand",
+                    "A social media platform",
+                    1
+                ],
+
+                [
+                    "Who is Hack Club mainly designed to support?",
+                    "Retired engineers",
+                    "College professors",
+                    "High school students",
+                    "Professional athletes",
+                    2
+                ],
+
+                [
+                    "What is the main goal of Hack Club?",
+                    "To sell computers",
+                    "To help teenagers learn by building projects",
+                    "To teach only mathematics",
+                    "To create video games only",
+                    1
+                ],
+
+                [
+                    "What is a Hack Club hackathon?",
+                    "A sports competition",
+                    "A coding and project-building event",
+                    "A music festival",
+                    "A mathematics examination",
+                    1
+                ],
+
+                [
+                    "What can students create at Hack Club?",
+                    "Only presentations",
+                    "Only documents",
+                    "Software, hardware and creative projects",
+                    "Only spreadsheets",
+                    2
+                ],
+
+                [
+                    "What is a coding workshop?",
+                    "A step-by-step learning activity",
+                    "A computer repair shop",
+                    "A gaming tournament",
+                    "A hardware store",
+                    0
+                ],
+
+                [
+                    "What is one benefit of joining Hack Club?",
+                    "Avoiding programming",
+                    "Learning and collaborating with other makers",
+                    "Getting free gaming points",
+                    "Never doing projects",
+                    1
+                ],
+
+                [
+                    "Which programming languages can students learn?",
+                    "Python",
+                    "JavaScript",
+                    "C++",
+                    "All of the above",
+                    3
+                ],
+
+                [
+                    "What does CPU stand for?",
+                    "Central Processing Unit",
+                    "Computer Personal Unit",
+                    "Central Program Utility",
+                    "Control Processing User",
+                    0
+                ],
+
+                [
+                    "Which keyword defines a function in Python?",
+                    "function",
+                    "define",
+                    "def",
+                    "fun",
+                    2
+                ]
+
+            ];
+
+            for (let i = 0; i < questions.length; i++) {
+
+                printLog("");
+                printLog("QUESTION " + (i + 1) + " OF " + questions.length);
+
+                let correct = await ask_question(...questions[i]);
+
+                if (correct) {
+                    totalScore++;
+                }
+
+                printLog("Current score: " + totalScore);
             }
-            if (await ask_question("When was hack club founded?", "2014", "2020", "2007", "1990", 0)) {
-                totalScore++;
+
+            printLog("");
+            printLog("========================================");
+            printLog("           QUIZ COMPLETED!");
+            printLog("========================================");
+
+            printLog("Your final score: " + totalScore + " out of " + questions.length);
+
+            let percentage = (totalScore / questions.length) * 100;
+
+            printLog("Percentage: " + percentage + "%");
+
+            if (percentage === 100) {
+                printLog("PERFECT SCORE!");
+                printLog("YOU ARE A CODING GENIUS!");
             }
-            if (await ask_question("When was the first computer built?", "2014", "2020", "1822", "1990", 2)) {
-                totalScore++;
+
+            else if (percentage >= 75) {
+                printLog("EXCELLENT!");
+                printLog("YOU ARE A CODING CHAMPION!");
             }
-            if (await ask_question("When was the first program written?", "1770", "1843", "1907", "1990", 1)) {
-                totalScore++;
+
+            else if (percentage >= 50) {
+                printLog("GOOD JOB! KEEP LEARNING!");
             }
-            
-            printLog(`Game over! your final score is: ${totalScore} out of 4`);
+
+            else {
+                printLog("KEEP PRACTISING! YOU CAN DO IT!");
+            }
         }
 
-      
         async function main() {
+
+            inputField.disabled = true;
+
+            printLog("========================================");
+            printLog("       WELCOME TO MY ARCADE GAME");
+            printLog("========================================");
+
             await number_guessing_game();
-            printLog("\n" + "=".repeat(40) + "\n");
+
+            printLog("");
+            printLog("========================================");
+
             await play_game();
-            printLog("\n" + "=".repeat(40) + "\n");
+
+            printLog("");
+            printLog("========================================");
+
             await quiz_game();
+
+            printLog("");
+            printLog("========================================");
+            printLog("         THANK YOU FOR PLAYING!");
+            printLog("========================================");
+
+            inputField.disabled = true;
+
+            const restartButton = document.createElement("button");
+
+            restartButton.textContent = "RESTART ARCADE";
+            restartButton.style.padding = "8px 18px";
+            restartButton.style.cursor = "pointer";
+
+            restartButton.onclick = () => location.reload();
+
+            document.body.appendChild(restartButton);
         }
 
         main();
+
     </script>
+
 </body>
 </html>
